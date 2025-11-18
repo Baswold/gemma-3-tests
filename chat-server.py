@@ -49,11 +49,17 @@ class ChatHandler(BaseHTTPRequestHandler):
                 data = json.loads(raw_data)
                 
                 # Prepare request to local AI
+                # Support both single message and conversation history
+                messages = data.get('messages')
+                if not messages:
+                    # Fallback to single message format
+                    messages = [{"role": "user", "content": data.get('message', '')}]
+
                 ai_payload = {
                     "model": "gemma-3-270m-it-mlx",
-                    "messages": [{"role": "user", "content": data.get('message', '')}],
-                    "max_tokens": 500,
-                    "temperature": 0.7
+                    "messages": messages,
+                    "max_tokens": data.get('max_tokens', 500),
+                    "temperature": data.get('temperature', 0.7)
                 }
                 
                 # Call local AI API

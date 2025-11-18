@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🤖 Gemma 3 Chat - Local AI Assistant</title>
+
+    <!-- Markdown and syntax highlighting libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
     <style>
         * {
             margin: 0;
@@ -334,6 +340,346 @@
         .dark-theme #messageInput {
             color: #ecf0f1;
         }
+
+        /* Markdown and code styling */
+        .message-content pre {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .message-content code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .message-content pre code {
+            background: none;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .message-content code:not(pre code) {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .message-content p {
+            margin: 8px 0;
+        }
+
+        .message-content ul, .message-content ol {
+            margin-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .message-content li {
+            margin: 4px 0;
+        }
+
+        .message-content blockquote {
+            border-left: 4px solid #4facfe;
+            margin: 10px 0;
+            padding-left: 15px;
+            color: #666;
+        }
+
+        .message-content h1, .message-content h2, .message-content h3 {
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .message-content a {
+            color: #4facfe;
+            text-decoration: none;
+        }
+
+        .message-content a:hover {
+            text-decoration: underline;
+        }
+
+        .copy-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message-content:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copy-button:hover {
+            background: #3d8bd4;
+        }
+
+        .copy-button.copied {
+            background: #4CAF50;
+        }
+
+        .regenerate-button {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message-content:hover .regenerate-button {
+            opacity: 1;
+        }
+
+        .regenerate-button:hover {
+            background: #f57c00;
+        }
+
+        .regenerate-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .message-timestamp {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .dark-theme .message-timestamp {
+            color: #aaa;
+        }
+
+        .ai-settings {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .dark-theme .ai-settings {
+            background: #2c3e50;
+            border-color: #34495e;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            min-width: 120px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .dark-theme .setting-label {
+            color: #bbb;
+        }
+
+        .setting-slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .setting-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+        }
+
+        .setting-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+            border: none;
+        }
+
+        .setting-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: bold;
+            color: #4facfe;
+            font-size: 0.9em;
+        }
+
+        .settings-toggle {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #4facfe;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .settings-toggle:hover {
+            background: #3d8bd4;
+        }
+
+        .search-container {
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e5e9;
+            display: none;
+        }
+
+        .dark-theme .search-container {
+            background: #2c3e50;
+            border-color: #34495e;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 20px;
+            font-size: 0.9em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #4facfe;
+        }
+
+        .dark-theme .search-input {
+            background: #34495e;
+            color: #ecf0f1;
+            border-color: #34495e;
+        }
+
+        .search-results {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .dark-theme .search-results {
+            color: #bbb;
+        }
+
+        .message.highlighted {
+            background: rgba(255, 235, 59, 0.3);
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .search-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #4facfe;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .search-button:hover {
+            background: #3d8bd4;
+        }
+
+        .stats-container {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e5e9;
+            display: none;
+        }
+
+        .dark-theme .stats-container {
+            background: #2c3e50;
+            border-color: #34495e;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .dark-theme .stat-item {
+            background: #34495e;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4facfe;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .dark-theme .stat-label {
+            color: #bbb;
+        }
+
+        .stats-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #9c27b0;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .stats-button:hover {
+            background: #7b1fa2;
+        }
     </style>
 </head>
 <body>
@@ -351,8 +697,64 @@
                     <option value="dark">🌙 Dark Theme</option>
                 </select>
                 <div>
+                    <button class="stats-button" id="statsToggle">📊 Stats</button>
+                    <button class="search-button" id="searchToggle">🔍 Search</button>
+                    <button class="settings-toggle" id="settingsToggle">⚙️ AI Settings</button>
                     <button class="export-button" id="exportBtn">📥 Export Chat</button>
                     <button class="clear-button" id="clearBtn">🗑️ Clear Chat</button>
+                </div>
+            </div>
+
+            <div class="stats-container" id="statsContainer">
+                <h3 style="margin-top: 0; margin-bottom: 10px;">📊 Conversation Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statMessages">0</div>
+                        <div class="stat-label">Total Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statUserMessages">0</div>
+                        <div class="stat-label">Your Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statAiMessages">0</div>
+                        <div class="stat-label">AI Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statTokens">0</div>
+                        <div class="stat-label">Est. Tokens</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statChars">0</div>
+                        <div class="stat-label">Characters</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="statWords">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-container" id="searchContainer">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search messages...">
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="ai-settings" id="aiSettings" style="display: none;">
+                <div class="setting-row">
+                    <span class="setting-label">🌡️ Temperature:</span>
+                    <input type="range" class="setting-slider" id="temperatureSlider" min="0" max="2" step="0.1" value="0.7">
+                    <span class="setting-value" id="temperatureValue">0.7</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">📏 Max Tokens:</span>
+                    <input type="range" class="setting-slider" id="maxTokensSlider" min="100" max="2000" step="50" value="500">
+                    <span class="setting-value" id="maxTokensValue">500</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">💬 Context Length:</span>
+                    <input type="range" class="setting-slider" id="contextLengthSlider" min="5" max="20" step="1" value="10">
+                    <span class="setting-value" id="contextLengthValue">10</span>
                 </div>
             </div>
 
@@ -401,9 +803,17 @@
                 this.modelName = 'gemma-3-270m-it-mlx';
                 this.conversationHistory = [];
                 this.isTyping = false;
-                
+                this.lastUserMessage = null;
+                this.lastAiMessageElement = null;
+
+                // AI Settings
+                this.temperature = 0.7;
+                this.maxTokens = 500;
+                this.contextLength = 10;
+
                 this.initElements();
                 this.bindEvents();
+                this.loadSettings();
                 this.loadConversationHistory();
                 this.testConnection();
             }
@@ -417,6 +827,26 @@
                 this.themeSelector = document.getElementById('themeSelector');
                 this.clearBtn = document.getElementById('clearBtn');
                 this.exportBtn = document.getElementById('exportBtn');
+
+                // Settings elements
+                this.settingsToggle = document.getElementById('settingsToggle');
+                this.aiSettings = document.getElementById('aiSettings');
+                this.temperatureSlider = document.getElementById('temperatureSlider');
+                this.temperatureValue = document.getElementById('temperatureValue');
+                this.maxTokensSlider = document.getElementById('maxTokensSlider');
+                this.maxTokensValue = document.getElementById('maxTokensValue');
+                this.contextLengthSlider = document.getElementById('contextLengthSlider');
+                this.contextLengthValue = document.getElementById('contextLengthValue');
+
+                // Search elements
+                this.searchToggle = document.getElementById('searchToggle');
+                this.searchContainer = document.getElementById('searchContainer');
+                this.searchInput = document.getElementById('searchInput');
+                this.searchResults = document.getElementById('searchResults');
+
+                // Stats elements
+                this.statsToggle = document.getElementById('statsToggle');
+                this.statsContainer = document.getElementById('statsContainer');
             }
 
             bindEvents() {
@@ -444,6 +874,57 @@
                     this.exportConversation();
                 });
 
+                // Stats toggle
+                this.statsToggle.addEventListener('click', () => {
+                    const isHidden = this.statsContainer.style.display === 'none';
+                    this.statsContainer.style.display = isHidden ? 'block' : 'none';
+                    if (isHidden) {
+                        this.updateStats();
+                    }
+                });
+
+                // Search toggle
+                this.searchToggle.addEventListener('click', () => {
+                    const isHidden = this.searchContainer.style.display === 'none';
+                    this.searchContainer.style.display = isHidden ? 'block' : 'none';
+                    if (!isHidden) {
+                        this.searchInput.value = '';
+                        this.searchResults.textContent = '';
+                        this.clearSearchHighlights();
+                    } else {
+                        this.searchInput.focus();
+                    }
+                });
+
+                this.searchInput.addEventListener('input', (e) => {
+                    this.searchMessages(e.target.value);
+                });
+
+                // Settings toggle
+                this.settingsToggle.addEventListener('click', () => {
+                    const isHidden = this.aiSettings.style.display === 'none';
+                    this.aiSettings.style.display = isHidden ? 'block' : 'none';
+                });
+
+                // Settings sliders
+                this.temperatureSlider.addEventListener('input', (e) => {
+                    this.temperature = parseFloat(e.target.value);
+                    this.temperatureValue.textContent = this.temperature.toFixed(1);
+                    this.saveSettings();
+                });
+
+                this.maxTokensSlider.addEventListener('input', (e) => {
+                    this.maxTokens = parseInt(e.target.value);
+                    this.maxTokensValue.textContent = this.maxTokens;
+                    this.saveSettings();
+                });
+
+                this.contextLengthSlider.addEventListener('input', (e) => {
+                    this.contextLength = parseInt(e.target.value);
+                    this.contextLengthValue.textContent = this.contextLength;
+                    this.saveSettings();
+                });
+
                 // Conversation starters
                 document.querySelectorAll('.starter-chip').forEach(chip => {
                     chip.addEventListener('click', (e) => {
@@ -451,6 +932,43 @@
                         this.messageInput.value = message;
                         this.sendMessage();
                     });
+                });
+
+                // Global keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    // Ctrl/Cmd + K: Clear chat
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        this.clearConversation();
+                    }
+                    // Ctrl/Cmd + /: Toggle search
+                    else if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                        e.preventDefault();
+                        this.searchToggle.click();
+                    }
+                    // Ctrl/Cmd + ,: Toggle settings
+                    else if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+                        e.preventDefault();
+                        this.settingsToggle.click();
+                    }
+                    // Ctrl/Cmd + E: Export chat
+                    else if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                        e.preventDefault();
+                        this.exportConversation();
+                    }
+                    // Ctrl/Cmd + R: Regenerate last response
+                    else if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+                        e.preventDefault();
+                        this.regenerateResponse();
+                    }
+                    // Escape: Close search/settings
+                    else if (e.key === 'Escape') {
+                        if (this.searchContainer.style.display !== 'none') {
+                            this.searchToggle.click();
+                        } else if (this.aiSettings.style.display !== 'none') {
+                            this.settingsToggle.click();
+                        }
+                    }
                 });
             }
 
@@ -485,18 +1003,19 @@
                 const message = this.messageInput.value.trim();
                 if (!message || this.isTyping) return;
 
-                this.addMessage('user', message);
+                const userTimestamp = this.addMessage('user', message);
                 this.messageInput.value = '';
                 this.autoResize();
                 this.showTyping(true);
 
-                this.conversationHistory.push({role: 'user', content: message});
+                this.lastUserMessage = message;
+                this.conversationHistory.push({role: 'user', content: message, timestamp: userTimestamp});
 
                 try {
                     const response = await this.callAPI(message);
                     this.showTyping(false);
-                    this.addMessage('ai', response);
-                    this.conversationHistory.push({role: 'assistant', content: response});
+                    const aiTimestamp = this.addMessage('ai', response, true, true); // true for scroll, true for isLatest
+                    this.conversationHistory.push({role: 'assistant', content: response, timestamp: aiTimestamp});
                     this.saveConversationHistory();
                 } catch (error) {
                     this.showTyping(false);
@@ -504,40 +1023,163 @@
                 }
             }
 
-            async callAPI(message) {
+            async regenerateResponse() {
+                if (!this.lastUserMessage || this.isTyping) return;
+
+                // Remove last AI response from history and UI
+                if (this.conversationHistory[this.conversationHistory.length - 1].role === 'assistant') {
+                    this.conversationHistory.pop();
+                }
+                if (this.lastAiMessageElement && this.lastAiMessageElement.parentNode) {
+                    this.lastAiMessageElement.parentNode.removeChild(this.lastAiMessageElement);
+                }
+
+                this.showTyping(true);
+
                 try {
+                    const response = await this.callAPI(this.lastUserMessage);
+                    this.showTyping(false);
+                    const aiTimestamp = this.addMessage('ai', response, true, true);
+                    this.conversationHistory.push({role: 'assistant', content: response, timestamp: aiTimestamp});
+                    this.saveConversationHistory();
+                } catch (error) {
+                    this.showTyping(false);
+                    this.showError(`Error: ${error.message}`);
+                }
+            }
+
+            async callAPI(message, retryCount = 0) {
+                const maxRetries = 3;
+                const retryDelay = 1000; // 1 second
+
+                try {
+                    // Prepare messages with full conversation context
+                    const messages = [
+                        ...this.conversationHistory.slice(-this.contextLength), // Use configurable context length
+                        {role: 'user', content: message}
+                    ];
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
                     const response = await fetch(this.apiUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({message: message})
+                        body: JSON.stringify({
+                            messages: messages,
+                            max_tokens: this.maxTokens,
+                            temperature: this.temperature
+                        }),
+                        signal: controller.signal
                     });
 
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                    }
+
                     const data = await response.json();
-                    
+
                     if (data.success) {
                         return data.response;
                     } else {
-                        throw new Error(data.error || 'Unknown error');
+                        throw new Error(data.error || 'Unknown error from AI');
                     }
                 } catch (error) {
-                    throw new Error(`Failed to get AI response: ${error.message}`);
+                    // Retry logic for network errors
+                    if (retryCount < maxRetries && (
+                        error.name === 'AbortError' ||
+                        error.message.includes('fetch') ||
+                        error.message.includes('network') ||
+                        error.message.includes('timeout')
+                    )) {
+                        console.log(`Retry attempt ${retryCount + 1}/${maxRetries} after error: ${error.message}`);
+                        await new Promise(resolve => setTimeout(resolve, retryDelay * (retryCount + 1)));
+                        return this.callAPI(message, retryCount + 1);
+                    }
+
+                    // Provide more helpful error messages
+                    let errorMessage = error.message;
+                    if (error.name === 'AbortError') {
+                        errorMessage = 'Request timed out after 30 seconds. The AI server may be slow or unresponsive.';
+                    } else if (error.message.includes('fetch')) {
+                        errorMessage = 'Network error. Make sure the chat server is running (python3 chat-server.py).';
+                    }
+
+                    throw new Error(errorMessage);
                 }
             }
 
-            addMessage(sender, content) {
+            addMessage(sender, content, shouldScroll = true, isLatest = false, timestamp = null) {
                 const messageDiv = document.createElement('div');
                 messageDiv.className = `message ${sender}-message`;
-                
+
                 const avatar = document.createElement('div');
                 avatar.className = `message-avatar ${sender}-avatar`;
                 avatar.textContent = sender === 'user' ? '👤' : '🤖';
-                
+
                 const messageContent = document.createElement('div');
                 messageContent.className = 'message-content';
-                messageContent.textContent = content;
-                
+                messageContent.style.position = 'relative';
+                messageContent.style.paddingBottom = sender === 'ai' && isLatest ? '30px' : '10px'; // Extra space for regenerate button
+
+                // Render markdown for AI messages, plain text for user messages
+                if (sender === 'ai' && typeof marked !== 'undefined') {
+                    // Configure marked to use highlight.js for code blocks
+                    marked.setOptions({
+                        highlight: function(code, lang) {
+                            if (lang && hljs.getLanguage(lang)) {
+                                try {
+                                    return hljs.highlight(code, { language: lang }).value;
+                                } catch (err) {}
+                            }
+                            return hljs.highlightAuto(code).value;
+                        },
+                        breaks: true,
+                        gfm: true
+                    });
+                    messageContent.innerHTML = marked.parse(content);
+
+                    // Highlight all code blocks
+                    messageContent.querySelectorAll('pre code').forEach((block) => {
+                        if (typeof hljs !== 'undefined') {
+                            hljs.highlightElement(block);
+                        }
+                    });
+                } else {
+                    messageContent.textContent = content;
+                }
+
+                // Add timestamp
+                const timestampDiv = document.createElement('div');
+                timestampDiv.className = 'message-timestamp';
+                const time = timestamp ? new Date(timestamp) : new Date();
+                timestampDiv.textContent = time.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+                messageContent.appendChild(timestampDiv);
+
+                // Add copy button
+                const copyButton = document.createElement('button');
+                copyButton.className = 'copy-button';
+                copyButton.textContent = '📋 Copy';
+                copyButton.onclick = () => this.copyMessage(content, copyButton);
+                messageContent.appendChild(copyButton);
+
+                // Add regenerate button for latest AI message
+                if (sender === 'ai' && isLatest) {
+                    const regenerateButton = document.createElement('button');
+                    regenerateButton.className = 'regenerate-button';
+                    regenerateButton.textContent = '🔄 Regenerate';
+                    regenerateButton.onclick = () => this.regenerateResponse();
+                    messageContent.appendChild(regenerateButton);
+                }
+
                 if (sender === 'user') {
                     messageDiv.appendChild(messageContent);
                     messageDiv.appendChild(avatar);
@@ -545,10 +1187,33 @@
                     messageDiv.appendChild(avatar);
                     messageDiv.appendChild(messageContent);
                 }
-                
+
+                // Track latest AI message
+                if (sender === 'ai' && isLatest) {
+                    this.lastAiMessageElement = messageDiv;
+                }
+
                 // Insert before typing indicator
                 this.chatMessages.insertBefore(messageDiv, this.typingIndicator);
-                this.scrollToBottom();
+                if (shouldScroll) {
+                    this.scrollToBottom();
+                }
+
+                return time.toISOString(); // Return timestamp for storage
+            }
+
+            copyMessage(content, button) {
+                navigator.clipboard.writeText(content).then(() => {
+                    const originalText = button.textContent;
+                    button.textContent = '✓ Copied!';
+                    button.classList.add('copied');
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.classList.remove('copied');
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                });
             }
 
             showError(message) {
@@ -601,15 +1266,100 @@
             }
 
             exportConversation() {
-                const conversation = this.conversationHistory.map(msg => 
-                    `${msg.role === 'user' ? 'You' : 'AI'}: ${msg.content}`
-                ).join('\n\n');
-                
-                const blob = new Blob([conversation], { type: 'text/plain' });
+                // Create a modal for export format selection
+                const formats = [
+                    { name: 'Plain Text', ext: 'txt', type: 'text/plain' },
+                    { name: 'Markdown', ext: 'md', type: 'text/markdown' },
+                    { name: 'JSON', ext: 'json', type: 'application/json' },
+                    { name: 'HTML', ext: 'html', type: 'text/html' }
+                ];
+
+                const format = prompt(
+                    'Choose export format:\n1. Plain Text (.txt)\n2. Markdown (.md)\n3. JSON (.json)\n4. HTML (.html)\n\nEnter 1-4:',
+                    '1'
+                );
+
+                const formatIndex = parseInt(format) - 1;
+                if (formatIndex < 0 || formatIndex >= formats.length) {
+                    this.showError('Invalid format selection');
+                    return;
+                }
+
+                const selectedFormat = formats[formatIndex];
+                let content;
+
+                switch (formatIndex) {
+                    case 0: // Plain Text
+                        content = this.conversationHistory.map(msg =>
+                            `${msg.role === 'user' ? 'You' : 'AI'}: ${msg.content}`
+                        ).join('\n\n');
+                        break;
+
+                    case 1: // Markdown
+                        content = '# Gemma 3 Chat Conversation\n\n';
+                        content += `**Date:** ${new Date().toLocaleDateString()}\n\n`;
+                        content += '---\n\n';
+                        content += this.conversationHistory.map(msg => {
+                            const role = msg.role === 'user' ? '**You**' : '**AI**';
+                            const timestamp = msg.timestamp ? ` *(${new Date(msg.timestamp).toLocaleTimeString()})*` : '';
+                            return `${role}${timestamp}:\n\n${msg.content}\n`;
+                        }).join('\n---\n\n');
+                        break;
+
+                    case 2: // JSON
+                        content = JSON.stringify({
+                            exportDate: new Date().toISOString(),
+                            model: this.modelName,
+                            settings: {
+                                temperature: this.temperature,
+                                maxTokens: this.maxTokens,
+                                contextLength: this.contextLength
+                            },
+                            conversation: this.conversationHistory
+                        }, null, 2);
+                        break;
+
+                    case 3: // HTML
+                        content = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemma 3 Chat Export - ${new Date().toLocaleDateString()}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+        .message { margin: 20px 0; padding: 15px; border-radius: 10px; }
+        .user { background: #e3f2fd; text-align: right; }
+        .ai { background: #f5f5f5; }
+        .role { font-weight: bold; margin-bottom: 5px; }
+        .timestamp { font-size: 0.85em; color: #666; }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <h1>🤖 Gemma 3 Chat Conversation</h1>
+    <p><strong>Export Date:</strong> ${new Date().toLocaleString()}</p>
+    <hr>
+    ${this.conversationHistory.map(msg => {
+        const role = msg.role === 'user' ? 'You' : 'AI';
+        const className = msg.role === 'user' ? 'user' : 'ai';
+        const timestamp = msg.timestamp ? `<div class="timestamp">${new Date(msg.timestamp).toLocaleTimeString()}</div>` : '';
+        return `<div class="message ${className}">
+            <div class="role">${role}</div>
+            ${timestamp}
+            <div>${msg.content.replace(/\n/g, '<br>')}</div>
+        </div>`;
+    }).join('')}
+</body>
+</html>`;
+                        break;
+                }
+
+                const blob = new Blob([content], { type: selectedFormat.type });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `gemma-chat-${new Date().toISOString().split('T')[0]}.txt`;
+                a.download = `gemma-chat-${new Date().toISOString().split('T')[0]}.${selectedFormat.ext}`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -624,13 +1374,118 @@
                 const saved = localStorage.getItem('gemmaConversationHistory');
                 if (saved) {
                     this.conversationHistory = JSON.parse(saved);
+                    // Restore messages to UI
+                    this.conversationHistory.forEach((msg, index) => {
+                        const isLatest = index === this.conversationHistory.length - 1 && msg.role === 'assistant';
+                        this.addMessage(
+                            msg.role === 'user' ? 'user' : 'ai',
+                            msg.content,
+                            false,
+                            isLatest,
+                            msg.timestamp
+                        );
+                    });
+                    // Set last user message for regenerate functionality
+                    for (let i = this.conversationHistory.length - 1; i >= 0; i--) {
+                        if (this.conversationHistory[i].role === 'user') {
+                            this.lastUserMessage = this.conversationHistory[i].content;
+                            break;
+                        }
+                    }
                 }
-                
+
                 const savedTheme = localStorage.getItem('chatTheme');
                 if (savedTheme) {
                     this.themeSelector.value = savedTheme;
                     this.toggleTheme(savedTheme);
                 }
+            }
+
+            saveSettings() {
+                const settings = {
+                    temperature: this.temperature,
+                    maxTokens: this.maxTokens,
+                    contextLength: this.contextLength
+                };
+                localStorage.setItem('gemmaAiSettings', JSON.stringify(settings));
+            }
+
+            loadSettings() {
+                const saved = localStorage.getItem('gemmaAiSettings');
+                if (saved) {
+                    const settings = JSON.parse(saved);
+                    this.temperature = settings.temperature || 0.7;
+                    this.maxTokens = settings.maxTokens || 500;
+                    this.contextLength = settings.contextLength || 10;
+
+                    // Update UI
+                    this.temperatureSlider.value = this.temperature;
+                    this.temperatureValue.textContent = this.temperature.toFixed(1);
+                    this.maxTokensSlider.value = this.maxTokens;
+                    this.maxTokensValue.textContent = this.maxTokens;
+                    this.contextLengthSlider.value = this.contextLength;
+                    this.contextLengthValue.textContent = this.contextLength;
+                }
+            }
+
+            searchMessages(query) {
+                this.clearSearchHighlights();
+
+                if (!query || query.trim().length < 2) {
+                    this.searchResults.textContent = '';
+                    return;
+                }
+
+                const searchTerm = query.toLowerCase();
+                const messages = this.chatMessages.querySelectorAll('.message');
+                let matchCount = 0;
+
+                messages.forEach(message => {
+                    const content = message.querySelector('.message-content');
+                    if (content) {
+                        const text = content.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            message.classList.add('highlighted');
+                            matchCount++;
+                        }
+                    }
+                });
+
+                if (matchCount > 0) {
+                    this.searchResults.textContent = `Found ${matchCount} message${matchCount !== 1 ? 's' : ''} matching "${query}"`;
+                    // Scroll to first match
+                    const firstMatch = this.chatMessages.querySelector('.message.highlighted');
+                    if (firstMatch) {
+                        firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                } else {
+                    this.searchResults.textContent = `No messages found matching "${query}"`;
+                }
+            }
+
+            clearSearchHighlights() {
+                const highlighted = this.chatMessages.querySelectorAll('.message.highlighted');
+                highlighted.forEach(el => el.classList.remove('highlighted'));
+            }
+
+            updateStats() {
+                const userMessages = this.conversationHistory.filter(m => m.role === 'user');
+                const aiMessages = this.conversationHistory.filter(m => m.role === 'assistant');
+
+                const totalChars = this.conversationHistory.reduce((sum, msg) => sum + msg.content.length, 0);
+                const totalWords = this.conversationHistory.reduce((sum, msg) => {
+                    return sum + msg.content.split(/\s+/).filter(w => w.length > 0).length;
+                }, 0);
+
+                // Rough token estimation: ~4 characters per token on average
+                const estimatedTokens = Math.ceil(totalChars / 4);
+
+                document.getElementById('statMessages').textContent = this.conversationHistory.length;
+                document.getElementById('statUserMessages').textContent = userMessages.length;
+                document.getElementById('statAiMessages').textContent = aiMessages.length;
+                document.getElementById('statTokens').textContent = estimatedTokens.toLocaleString();
+                document.getElementById('statChars').textContent = totalChars.toLocaleString();
+                document.getElementById('statWords').textContent = totalWords.toLocaleString();
             }
         }
 
